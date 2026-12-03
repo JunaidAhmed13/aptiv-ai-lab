@@ -1,12 +1,11 @@
 """Job-level orchestration.
 
   1. JD Analyst builds the rubric (or the user supplies an edited one).
-  2. Semantic match: embeddings rank CVs against the JD (no LLM; fast baseline).
-     CVs are processed best-match-first so good candidates stream in early.
-  3. Each CV runs through the per-CV agent graph (graph.py).
-  4. Ranking. The overall score is computed in code from criterion scores:
+  2. Each CV runs through the per-CV agent graph (graph.py):
+     CV Parser -> blind mode -> Scorer <-> Verifier -> evidence gate.
+  3. Ranking. The overall score is computed in code from criterion scores:
        weighted average (rubric weights); capped at 5.9 if any must-have < 4.
-  5. Interviewer writes questions for the shortlist.
+  4. Interviewer writes questions for the shortlist.
 """
 
 from __future__ import annotations
@@ -20,11 +19,10 @@ from typing import Callable
 
 from rapidfuzz import fuzz, process
 
-from . import config, llm
+from . import config
 from .agents import Interviewer, JDAnalyst
 from .graph import build_cv_graph
 from .schemas import CandidateProfile, Evaluation, Rubric
-from .tools import cosine
 from .trace import Trace
 
 # One GPU: only one job runs at a time.
@@ -92,7 +90,7 @@ def _phrases(items: list[str]) -> str:
     return ", ".join(i.replace(",", " /").replace(";", " /").strip() for i in items if i.strip())
 
 
-def to_candidate(state: dict, rubric: Rubric, blind_mode: bool, semantic: float | None) -> dict:
+def to_candidate(state: dict, rubric: Rubric, blind_mode: bool) -> dict:
     profile: CandidateProfile = state["profile"]
     ev: Evaluation = state["evaluation"]
     overall, rows = aggregate(rubric, ev)
@@ -113,7 +111,6 @@ def to_candidate(state: dict, rubric: Rubric, blind_mode: bool, semantic: float 
         "submitted_date": datetime.now().strftime("%Y%m%d-%H%M%S"),
         # --- extras ---
         "source_file": state["label"],
-        "semantic_match": semantic,
         "must_have_cap_applied": capped,
         "criteria": rows,
         "verification": {
@@ -126,20 +123,6 @@ def to_candidate(state: dict, rubric: Rubric, blind_mode: bool, semantic: float 
         "profile": profile.model_dump(),
         "interview_questions": [],
     }
-
-
-def semantic_scores(jd_text: str, cvs: list[CvInput], trace: Trace) -> dict[str, float]:
-    """JD-vs-CV cosine similarity with nomic-embed-text, as 0-100."""
-    t0 = time.perf_counter()
-    vecs = llm.embed(
-        ["search_query: " + jd_text[:4000]] + ["search_document: " + c.text[:6000] for c in cvs]
-    )
-    jd_vec, cv_vecs = vecs[0], vecs[1:]
-    out = {c.label: round(cosine(jd_vec, v) * 100, 1) for c, v in zip(cvs, cv_vecs)}
-    trace.add("Embeddings", "tool",
-              f"semantic match for {len(cvs)} CV(s) in {time.perf_counter() - t0:.1f} s: " +
-              ", ".join(f"{k} {v}" for k, v in sorted(out.items(), key=lambda kv: -kv[1])))
-    return out
 
 
 def run_job(
@@ -168,16 +151,7 @@ def run_job(
         if on_rubric:
             on_rubric(rubric)
 
-        # 2. semantic pre-ranking (best first)
-        semantic: dict[str, float] = {}
-        if config.USE_EMBEDDINGS:
-            try:
-                semantic = semantic_scores(jd_text, cvs, trace)
-                cvs = sorted(cvs, key=lambda c: -semantic.get(c.label, 0))
-            except Exception as err:  # embeddings are optional; never fail the job on them
-                trace.add("Embeddings", "error", f"skipped: {err}")
-
-        # 3. per-CV agent graph, CV_CONCURRENCY CVs at a time (Ollama batches them on the GPU)
+        # 2. per-CV agent graph, CV_CONCURRENCY CVs at a time (Ollama batches them on the GPU)
         graph = build_cv_graph(rubric, trace, blind_mode)
         candidates: list[dict] = []
         errors: list[dict] = []
@@ -192,7 +166,7 @@ def run_job(
             trace.add("Pipeline", "info", f"candidate {i} of {len(cvs)}: {cv.label}", index=i, total=len(cvs))
             try:
                 state = graph.invoke({"label": cv.label, "raw_text": cv.text[: config.MAX_CV_CHARS]})
-                cand = to_candidate(state, rubric, blind_mode, semantic.get(cv.label))
+                cand = to_candidate(state, rubric, blind_mode)
                 with lock:
                     texts[cv.label] = state["text"]
                     candidates.append(cand)
@@ -213,12 +187,12 @@ def run_job(
         if is_cancelled():
             raise Cancelled()
 
-        # 4. rank
-        candidates.sort(key=lambda c: (c["overall_fit_score"], c["semantic_match"] or 0), reverse=True)
+        # 3. rank
+        candidates.sort(key=lambda c: c["overall_fit_score"], reverse=True)
         for rank, c in enumerate(candidates, 1):
             c["rank"] = rank
 
-        # 5. interview questions for the shortlist
+        # 4. interview questions for the shortlist
         shortlist = [c for c in candidates if c["overall_fit_score"] >= config.INTERVIEW_MIN_SCORE]
         shortlist = shortlist[: config.INTERVIEW_TOP_N]
         if shortlist:
@@ -257,7 +231,7 @@ def run_job(
 
 
 def screen(jd_text: str, cvs: list[CvInput], trace: Trace | None = None, **kw) -> dict:
-    """Synchronous helper (CLI, legacy /screen endpoint)."""
+    """Synchronous helper for the command-line scripts."""
     trace = trace or Trace()
     result = run_job(jd_text, cvs, trace, **kw)
     result["trace"] = trace.as_list()

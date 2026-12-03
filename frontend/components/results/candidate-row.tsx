@@ -68,7 +68,6 @@ export function CandidateRow({
         </span>
         <span className="mt-0.5 block truncate text-sm text-muted-foreground">
           {candidate.recommendation || candidate.position?.trim() || "Position not specified"}
-          {candidate.semantic_match != null && ` · ${Math.round(candidate.semantic_match)}% semantic match`}
         </span>
       </span>
 

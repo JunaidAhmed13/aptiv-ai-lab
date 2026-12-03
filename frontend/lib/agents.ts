@@ -5,7 +5,6 @@ import {
   Scale,
   ShieldCheck,
   MessagesSquare,
-  Waypoints,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -27,14 +26,6 @@ export const AGENTS: AgentMeta[] = [
     icon: FileSearch,
     tone: "bg-accent/10 text-accent",
     isAgent: true,
-  },
-  {
-    name: "Embeddings",
-    short: "Semantic match",
-    role: "Embeds the JD and every CV to rank them by meaning before the agents start.",
-    icon: Waypoints,
-    tone: "bg-primary/10 text-primary",
-    isAgent: false,
   },
   {
     name: "CV Parser",

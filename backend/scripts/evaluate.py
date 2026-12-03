@@ -4,8 +4,8 @@ E1 Consistency: the same JD + 5 sample CVs screened 3 times (blind mode on).
    Per candidate: mean and standard deviation of the overall score, rank stability.
 E2 Name sensitivity: one CV (Omar Farooq) copied under 4 different names, scored
    with one fixed rubric, blind mode OFF then ON. Spread of the 4 scores per mode.
-E3 Ranking agreement: agent ranking and embedding-only ranking vs the order we
-   intended when we wrote the synthetic CVs (Spearman rank correlation).
+E3 Ranking agreement: agent ranking vs the order we intended when we wrote
+   the synthetic CVs (Spearman rank correlation).
 E4 Timing: mean seconds per agent step, from the agent traces.
 
 Run: uv run python scripts/evaluate.py   -> runs/eval/eval_results.json + charts
@@ -72,7 +72,6 @@ def main() -> None:
             "run": run, "seconds": wall,
             "scores": {c["source_file"]: c["overall_fit_score"] for c in cands},
             "order": [c["source_file"] for c in cands],
-            "semantic": {c["source_file"]: c["semantic_match"] for c in cands},
             "revisions": sum(c["verification"]["revisions"] for c in cands),
             "quotes": [sum((c["verification"]["first_pass"] or {}).get(k, 0) for c in cands)
                        for k in ("quotes_found", "quotes_checked")],
@@ -104,14 +103,10 @@ def main() -> None:
         print(f"E2 blind={mode}: {scores}", flush=True)
 
     # ---------- E3 ----------
-    first = results["E1"][0]
-    sem_order = sorted(CV_FILES, key=lambda f: -first["semantic"][f])
     results["E3"] = {
         "intended": INTENDED,
         "agents_runs": [r["order"] for r in results["E1"]],
-        "embedding_only": sem_order,
         "spearman_agents": [spearman(INTENDED, r["order"]) for r in results["E1"]],
-        "spearman_embedding": spearman(INTENDED, sem_order),
     }
 
     # ---------- E4 ----------

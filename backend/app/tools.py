@@ -2,12 +2,10 @@
 
 - find_quote: is this quote really in the CV text? (exact, then fuzzy)
 - redact:     blind mode, removes the candidate's identity from the CV text
-- semantic_match: embedding similarity between JD and CV (0-100)
 """
 
 from __future__ import annotations
 
-import math
 import re
 
 from rapidfuzz import fuzz
@@ -80,11 +78,3 @@ def redact(cv_text: str, full_name: str = "") -> tuple[str, list[str]]:
         removed.append(f"gendered word x{n}")
     return text, removed
 
-
-# ---------- embeddings ----------
-
-def cosine(a: list[float], b: list[float]) -> float:
-    dot = sum(x * y for x, y in zip(a, b))
-    na = math.sqrt(sum(x * x for x in a))
-    nb = math.sqrt(sum(y * y for y in b))
-    return dot / (na * nb) if na and nb else 0.0

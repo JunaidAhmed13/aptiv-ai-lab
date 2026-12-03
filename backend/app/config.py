@@ -10,7 +10,6 @@ load_dotenv(ROOT / ".env")
 
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen3:8b")
-EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
 
 # 8192 fits a CV + rubric + answer and keeps the model 100% on the 8 GB GPU.
 NUM_CTX = int(os.getenv("NUM_CTX", "8192"))
@@ -29,7 +28,6 @@ MAX_REVISIONS = int(os.getenv("MAX_REVISIONS", "1"))  # Verifier -> Scorer loops
 BLIND_MODE_DEFAULT = os.getenv("BLIND_MODE_DEFAULT", "true").lower() == "true"
 INTERVIEW_TOP_N = int(os.getenv("INTERVIEW_TOP_N", "3"))  # shortlist size for the Interviewer
 INTERVIEW_MIN_SCORE = float(os.getenv("INTERVIEW_MIN_SCORE", "5"))
-USE_EMBEDDINGS = os.getenv("USE_EMBEDDINGS", "true").lower() == "true"
 # CVs processed at once. Must not exceed Ollama's OLLAMA_NUM_PARALLEL (set to 2 on this laptop).
 CV_CONCURRENCY = int(os.getenv("CV_CONCURRENCY", "2"))
 
@@ -37,7 +35,6 @@ CV_CONCURRENCY = int(os.getenv("CV_CONCURRENCY", "2"))
 BACKEND_API_KEY = os.getenv("BACKEND_API_KEY", "")
 ALLOWED_ORIGINS = [o for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o]
 
-# Storage: Supabase when both are set, otherwise local JSON files in data/.
+# Storage: Supabase (results only, CV files are never stored).
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")
-LOCAL_DATA_DIR = os.getenv("LOCAL_DATA_DIR", str(ROOT / "data"))

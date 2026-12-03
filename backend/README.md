@@ -12,7 +12,7 @@ Python backend for the Aptiv CV screener. Five AI agents run on a **local model*
 | 4 | **Verifier** | Audits the Scorer. Checks every quote really exists in the CV, then reviews every strength, concern and score. If something is wrong it **sends the candidate back to the Scorer with feedback** (the revise loop). | `find_quote` |
 | 5 | **Interviewer** | Writes 5 tailored interview questions for each shortlisted candidate, aimed at their gaps and at confirming their claims. | |
 
-Non-LLM helpers: **blind mode** (`redact`) removes name, email, phone, links, address, gender and personal-detail lines before scoring. **Embeddings** (`nomic-embed-text`) give each CV a semantic match score against the JD, used as a fast baseline and to process the best matches first.
+Non-LLM helpers: **blind mode** (`redact`) removes name, email, phone, links, address, gender and personal-detail lines before scoring.
 
 ### Per-CV agent graph (LangGraph)
 
@@ -27,7 +27,7 @@ graph TD
   finalize --> e([end])
 ```
 
-Job level: `JD Analyst -> embeddings -> per-CV graph (2 CVs at a time) -> rank -> Interviewer (top 3 scoring 5+)`.
+Job level: `JD Analyst -> per-CV graph (2 CVs at a time) -> rank -> Interviewer (top 3 scoring 5+)`.
 
 ### How the final score is decided (in code, not by the model)
 
@@ -64,12 +64,11 @@ uv run python scripts/export_graph.py              # agent graph -> docs/agent_g
 | `BACKEND_API_KEY` | (required) | Shared secret. The Next.js server must send it as `X-API-Key`. |
 | `ALLOWED_ORIGINS` | `http://localhost:3000` | CORS origins. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | empty | Set both to store results in Supabase (`supabase/schema.sql`). Empty = local JSON in `data/`. **SupabaseStore is written but not yet tested**: once a project exists, apply `schema.sql`, set both values, and re-run `scripts/api_smoke.py`. |
-| `CHAT_MODEL` / `EMBED_MODEL` | `qwen3:8b` / `nomic-embed-text` | Ollama models. |
+| `CHAT_MODEL` | `qwen3:8b` | Ollama model. |
 | `CV_CONCURRENCY` | `2` | CVs processed at once. Keep at or below Ollama's `OLLAMA_NUM_PARALLEL`. |
 | `MAX_REVISIONS` | `1` | Verifier -> Scorer loops per CV. |
 | `BLIND_MODE_DEFAULT` | `true` | Blind mode when the request doesn't say. |
 | `INTERVIEW_TOP_N`, `INTERVIEW_MIN_SCORE` | `3`, `5` | Who gets interview questions. |
-| `USE_EMBEDDINGS` | `true` | Semantic match pre-ranking. |
 | `MAX_CVS` | `30` | CVs per job. |
 
 ## API
@@ -114,7 +113,6 @@ The fields the current frontend already reads stay exactly as before: `full_name
 {
   "rank": 1,
   "source_file": "cv_sara_malik.pdf",
-  "semantic_match": 78.7,                 // embedding similarity to the JD, 0-100
   "must_have_cap_applied": false,
   "criteria": [{ "criterion": "...", "kind": "must", "weight": 5, "score": 8,
                  "evidence": ["exact quote from the CV"], "reasoning": "..." }],

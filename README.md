@@ -22,7 +22,7 @@ Browser ──> Next.js website (frontend/, port 3000)
 | Verifier | Checks every quote with a search tool, audits claims, sends bad work back to the Scorer |
 | Interviewer | Writes tailored questions for the top candidates |
 
-Plus blind mode (hides identity before scoring) and embeddings (semantic match ranking).
+Plus blind mode (hides identity before scoring).
 
 ## Run it
 

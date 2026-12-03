@@ -60,7 +60,6 @@ export interface Candidate {
 
   rank?: number;
   source_file?: string;
-  semantic_match?: number | null;
   must_have_cap_applied?: boolean;
   criteria?: CriterionResult[];
   verification?: {
@@ -126,8 +125,6 @@ export interface Health {
   ollama: string;
   chat_model: string;
   chat_model_ready: boolean;
-  embed_model: string;
-  embed_model_ready: boolean;
   storage: string;
   queue_length: number | null;
 }

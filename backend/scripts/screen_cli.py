@@ -37,7 +37,7 @@ def main() -> None:
         v = c["verification"]
         fp = v["first_pass"] or {}
         print(f"{c['rank']}. {c['overall_fit_score']:>4}  {c['recommendation']:<18} {c['full_name']}  "
-              f"({c['source_file']}, semantic {c['semantic_match']})")
+              f"({c['source_file']})")
         print(f"      verifier: {fp.get('quotes_found')}/{fp.get('quotes_checked')} quotes, "
               f"{len(fp.get('unsupported_claims', []))} unsupported claims, "
               f"{len(fp.get('wrong_scores', []))} wrong scores, revisions {v['revisions']}")

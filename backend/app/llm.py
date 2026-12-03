@@ -72,20 +72,11 @@ def chat_json(
     raise LLMError(f"Model output never matched {schema.__name__}: {last_error}")
 
 
-def embed(texts: list[str]) -> list[list[float]]:
-    # Run the small embedding model on the CPU so it never evicts the chat model from the GPU.
-    resp = client.embed(model=config.EMBED_MODEL, input=texts, keep_alive=config.KEEP_ALIVE,
-                        options={"num_gpu": 0})
-    return [list(v) for v in resp.embeddings]
-
-
 def health() -> dict:
-    """Check that Ollama is up and the models we need are pulled."""
+    """Check that Ollama is up and the chat model is pulled."""
     names = {m.model for m in client.list().models}
     return {
         "ollama": "up",
         "chat_model": config.CHAT_MODEL,
         "chat_model_ready": config.CHAT_MODEL in names,
-        "embed_model": config.EMBED_MODEL,
-        "embed_model_ready": any(n.startswith(config.EMBED_MODEL) for n in names),
     }

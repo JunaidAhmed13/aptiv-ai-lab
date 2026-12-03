@@ -16,7 +16,6 @@ Endpoints
   GET    /jobs/{id}/events        live progress, Server-Sent Events
   POST   /jobs/{id}/cancel        stop a queued/running job
   DELETE /jobs/{id}               delete a job and its results
-  POST   /screen                  legacy one-shot call (old n8n webhook contract)
 """
 
 from __future__ import annotations
@@ -38,16 +37,16 @@ from . import config, llm
 from .agents import JDAnalyst
 from .jobs import JobManager
 from .pdf import PdfError, pdf_to_text
-from .pipeline import GPU_LOCK, CvInput, screen
+from .pipeline import GPU_LOCK, CvInput
 from .schemas import Rubric
-from .store import make_store
+from .store import Store
 from .trace import Trace
 
 USER_ID_RE = re.compile(r"^[A-Za-z0-9_\-:.|]{1,128}$")
 SSE_POLL_S = 0.4
 SSE_HEARTBEAT_S = 15
 
-store = make_store()
+store = Store()
 manager: JobManager | None = None
 
 
@@ -271,12 +270,3 @@ def delete_job(job_id: str, user_id: str = Depends(current_user)):
     manager.live.pop(job_id, None)
     return {"deleted": job_id}
 
-
-@app.post("/screen")
-async def legacy_screen(request: Request, user_id: str = Depends(current_user)):
-    """One blocking call with the old n8n contract. Prefer /jobs: this can take minutes."""
-    _, jd_text, cvs, errors, form = await parse_upload(request)
-    blind = parse_bool(form.get("blind_mode"), config.BLIND_MODE_DEFAULT)
-    result = await run_in_threadpool(lambda: screen(jd_text, cvs, Trace(), blind_mode=blind))
-    result["errors"] = errors + result["errors"]
-    return result

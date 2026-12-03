@@ -27,6 +27,8 @@ export const metadata: Metadata = {
   description:
     "Upload a job description and a batch of CVs. Aptiv scores each one against the role, ranks by fit, and tells you who to call first.",
   icons: { icon: "/icon" },
+  // Preview build for the group and the instructor only: keep it out of search engines.
+  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   openGraph: {
     title: "Aptiv: Bulk CV Screening for Recruiters",
     description:
