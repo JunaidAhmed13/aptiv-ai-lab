@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
-import { SignedIn, SignedOut } from "@clerk/nextjs";
+import { Show } from "@clerk/nextjs";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -146,20 +146,20 @@ export function Pricing() {
                     </a>
                   ) : (
                     <>
-                      <SignedOut>
+                      <Show when="signed-out">
                         <Link href="/sign-up" className="block">
                           <Button className="w-full" variant={t.featured ? "primary" : "outline"}>
                             {t.cta}
                           </Button>
                         </Link>
-                      </SignedOut>
-                      <SignedIn>
+                      </Show>
+                      <Show when="signed-in">
                         <Link href="/dashboard/new" className="block">
                           <Button className="w-full" variant={t.featured ? "primary" : "outline"}>
                             {t.cta}
                           </Button>
                         </Link>
-                      </SignedIn>
+                      </Show>
                     </>
                   )}
                 </div>

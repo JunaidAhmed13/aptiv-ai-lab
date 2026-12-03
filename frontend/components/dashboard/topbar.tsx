@@ -32,7 +32,6 @@ export function Topbar() {
       <div className="flex items-center gap-3">
         <ThemeToggle />
         <UserButton
-          afterSignOutUrl="/"
           appearance={{ elements: { avatarBox: "h-9 w-9" } }}
         />
       </div>

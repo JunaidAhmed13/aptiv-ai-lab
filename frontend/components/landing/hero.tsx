@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { SignedIn, SignedOut } from "@clerk/nextjs";
+import { Show } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { LiquidBlobBackground } from "@/components/liquid-blob";
 import { CursorGlow } from "@/components/effects/cursor-glow";
@@ -109,22 +109,22 @@ export function Hero() {
           animate="show"
           className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
         >
-          <SignedOut>
+          <Show when="signed-out">
             <Link href="/sign-up">
               <Button size="lg" className="group">
                 Start screening free
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Button>
             </Link>
-          </SignedOut>
-          <SignedIn>
+          </Show>
+          <Show when="signed-in">
             <Link href="/dashboard/new">
               <Button size="lg" className="group">
                 New screening
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Button>
             </Link>
-          </SignedIn>
+          </Show>
           <a href="#how-it-works">
             <Button size="lg" variant="outline">
               See how it works

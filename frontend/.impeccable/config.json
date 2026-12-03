@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "components/results/live-example-panel.tsx"
+        ],
+        "createdAt": "2026-12-03T13:43:04.554Z",
+        "reason": "Group's existing Aptiv brand palette (purple/white/ink by design, see app/globals.css); predates this session"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "components/landing/live-example.tsx"
+        ],
+        "createdAt": "2026-12-03T13:43:04.689Z",
+        "reason": "Group's existing Aptiv brand palette (purple/white/ink by design, see app/globals.css); predates this session"
+      }
+    ]
+  }
+}

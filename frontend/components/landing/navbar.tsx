@@ -9,7 +9,7 @@ import {
   useScroll,
 } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { Show, UserButton } from "@clerk/nextjs";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -70,7 +70,7 @@ export function Navbar() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <div className="hidden items-center gap-2 md:flex">
-              <SignedOut>
+              <Show when="signed-out">
                 <Link href="/sign-in">
                   <Button variant="ghost" size="sm">
                     Sign in
@@ -79,15 +79,15 @@ export function Navbar() {
                 <Link href="/sign-up">
                   <Button size="sm">Start screening free</Button>
                 </Link>
-              </SignedOut>
-              <SignedIn>
+              </Show>
+              <Show when="signed-in">
                 <Link href="/dashboard">
                   <Button variant="outline" size="sm">
                     Dashboard
                   </Button>
                 </Link>
-                <UserButton afterSignOutUrl="/" />
-              </SignedIn>
+                <UserButton />
+              </Show>
             </div>
 
             <button
@@ -124,7 +124,7 @@ export function Navbar() {
               </motion.a>
             ))}
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
-              <SignedOut>
+              <Show when="signed-out">
                 <Link href="/sign-in" onClick={() => setOpen(false)}>
                   <Button variant="outline" size="sm" className="w-full">
                     Sign in
@@ -135,14 +135,14 @@ export function Navbar() {
                     Start screening free
                   </Button>
                 </Link>
-              </SignedOut>
-              <SignedIn>
+              </Show>
+              <Show when="signed-in">
                 <Link href="/dashboard" onClick={() => setOpen(false)}>
                   <Button size="sm" className="w-full">
                     Go to dashboard
                   </Button>
                 </Link>
-              </SignedIn>
+              </Show>
             </div>
           </motion.div>
         )}
