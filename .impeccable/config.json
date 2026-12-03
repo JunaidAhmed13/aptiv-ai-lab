@@ -1,0 +1,62 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "frontend/app/(auth)/layout.tsx"
+        ],
+        "createdAt": "2026-12-03T13:22:36.046Z",
+        "reason": "Group's existing Aptiv brand palette (purple/white/ink by design, see globals.css); predates this session"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "frontend/components/results/live-example-panel.tsx"
+        ],
+        "createdAt": "2026-12-03T13:22:42.101Z",
+        "reason": "Group's existing Aptiv brand palette (purple/white/ink by design, see globals.css); predates this session"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "frontend/components/landing/live-example.tsx"
+        ],
+        "createdAt": "2026-12-03T13:22:42.239Z",
+        "reason": "Group's existing Aptiv brand palette (purple/white/ink by design, see globals.css); predates this session"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "Final Deliverables/Source Code/frontend/app/(auth)/layout.tsx"
+        ],
+        "createdAt": "2026-12-03T13:22:42.397Z",
+        "reason": "Group's existing Aptiv brand palette (purple/white/ink by design, see globals.css); predates this session"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "Final Deliverables/Source Code/frontend/components/results/live-example-panel.tsx"
+        ],
+        "createdAt": "2026-12-03T13:22:42.552Z",
+        "reason": "Group's existing Aptiv brand palette (purple/white/ink by design, see globals.css); predates this session"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "Final Deliverables/Source Code/frontend/components/landing/live-example.tsx"
+        ],
+        "createdAt": "2026-12-03T13:22:42.710Z",
+        "reason": "Group's existing Aptiv brand palette (purple/white/ink by design, see globals.css); predates this session"
+      }
+    ]
+  }
+}
