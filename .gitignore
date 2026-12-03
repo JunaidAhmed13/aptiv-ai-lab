@@ -1,0 +1,27 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[oc]
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# Local data and run output
+backend/data/
+backend/runs/
+
+# Old UI copy and final report work (not part of the app)
+frontend-v1-old-ui/
+Final Deliverables/
+report/

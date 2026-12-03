@@ -1,0 +1,28 @@
+[project]
+name = "aptiv-backend"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "langgraph>=1.2.25",
+    "ollama>=0.6.4",
+    "pydantic>=2.13.5",
+    "pymupdf>=2.2",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
+    "rapidfuzz>=3.14.7",
+    "supabase>=2.34.1",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
