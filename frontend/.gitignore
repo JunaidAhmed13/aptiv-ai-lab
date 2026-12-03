@@ -34,3 +34,6 @@ yarn-error.log*
 # internal working docs (design/agent context, not product code)
 PRODUCT.md
 frontend-polish.md
+
+.vercel
+.env*
