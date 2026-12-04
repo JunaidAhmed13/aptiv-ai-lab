@@ -30,3 +30,7 @@ class Agent:
             **stats,
         )
         return obj
+
+
+class WrongDocument(ValueError):
+    """The uploaded file is not the kind of document the agent expects (e.g. a book instead of a CV)."""

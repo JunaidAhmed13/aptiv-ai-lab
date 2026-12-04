@@ -29,6 +29,13 @@ own job, its own instructions (system prompt) and its own output format.
 4. **Verifier** checks the Scorer. First a tool looks up every quote in the CV; then the model lists claims the CV does not support and scores that are clearly wrong. If it finds problems, the CV goes back to the Scorer once, with the problems listed.
 5. **Interviewer** writes 5 questions for each shortlisted candidate, aimed at their weakest areas.
 
+## Wrong files (a book, a recipe, a CV in the JD slot)
+
+- **JD slot:** the JD Analyst first makes one short call that only asks "job description, CV, or other?". Anything but a job description stops the job with a clear message, so no CV is scored (about 3 s).
+- **CV slot:** the CV Parser also decides `is_cv`. If the file is not a CV it is skipped and listed under errors, e.g. "recipe.pdf: not a CV (looks like: recipe), skipped". The other CVs still run.
+- Tested 4 Dec 2026: 5 CVs, a book chapter, a recipe and an invoice in the JD slot were all rejected and the real JD accepted 3 of 3 times; the book, recipe, invoice and the JD in the CV slot were all skipped while Sara still ranked first (8.4). Test files: `Test Files/wrong_docs`.
+- Code limits that were already there: only PDFs up to 10 MB, scanned PDFs with no text are rejected, and only the first 12,000 characters of a CV (8,000 of a JD) are read, so a whole book cannot tie up the GPU.
+
 ## What code decides (not the model)
 
 - The overall score: weighted average of the criterion scores.

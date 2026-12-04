@@ -36,6 +36,7 @@ from starlette.datastructures import UploadFile
 from . import config, llm
 from .agents import JDAnalyst
 from .jobs import JobManager
+from .agents.base import WrongDocument
 from .pdf import PdfError, pdf_to_text
 from .pipeline import GPU_LOCK, CvInput
 from .schemas import Rubric
@@ -172,7 +173,10 @@ async def build_rubric(request: Request, user_id: str = Depends(current_user)):
         with GPU_LOCK:
             return JDAnalyst(Trace(echo=False)).run(jd_text[: config.MAX_JD_CHARS])
 
-    rubric = await run_in_threadpool(run)
+    try:
+        rubric = await run_in_threadpool(run)
+    except WrongDocument as err:
+        raise HTTPException(400, str(err)) from err
     return {"rubric": rubric.model_dump()}
 
 

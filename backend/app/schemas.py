@@ -42,6 +42,9 @@ class Job(BaseModel):
 
 
 class CandidateProfile(BaseModel):
+    is_cv: bool = Field(
+        default=True, description="False if the text is not a CV/resume (e.g. a book, article, job ad)")
+    document_type: str = Field(default="CV", description="What the document is, in 1-3 words")
     full_name: str
     email: str
     phone: str
