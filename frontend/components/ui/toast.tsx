@@ -36,7 +36,7 @@ const ICONS: Record<ToastVariant, typeof Info> = {
 const ACCENT: Record<ToastVariant, string> = {
   success: "text-success",
   error: "text-danger",
-  info: "text-primary",
+  info: "text-foreground-secondary",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -51,7 +51,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (t) => {
       const id = ++idRef.current;
       setToasts((prev) => [...prev, { ...t, id }]);
-      // Auto-dismiss after 5s (errors linger a touch longer for readability).
       const ttl = t.variant === "error" ? 7000 : 4500;
       window.setTimeout(() => dismiss(id), ttl);
     },
@@ -62,7 +61,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ toast }}>
       {children}
       <div
-        className="pointer-events-none fixed bottom-4 right-4 z-[1000] flex w-full max-w-sm flex-col gap-2"
+        className="pointer-events-none fixed bottom-4 right-4 z-[1000] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
         aria-live="polite"
         role="status"
       >
@@ -73,25 +72,25 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <motion.div
                 key={t.id}
                 layout
-                initial={{ opacity: 0, y: 16, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 24, transition: { duration: 0.18 } }}
-                transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6, transition: { duration: 0.15 } }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-auto flex items-start gap-3 rounded-xl border border-border-strong bg-surface p-3.5 shadow-card dark:shadow-none"
               >
-                <Icon className={cn("mt-0.5 h-5 w-5 shrink-0", ACCENT[t.variant])} />
+                <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", ACCENT[t.variant])} strokeWidth={1.5} aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-foreground">{t.title}</p>
+                  <p className="text-[13px] font-medium text-foreground">{t.title}</p>
                   {t.description && (
-                    <p className="mt-0.5 text-sm text-muted-foreground">{t.description}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t.description}</p>
                   )}
                 </div>
                 <button
                   onClick={() => dismiss(t.id)}
-                  className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
                   aria-label="Dismiss notification"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" strokeWidth={1.5} />
                 </button>
               </motion.div>
             );

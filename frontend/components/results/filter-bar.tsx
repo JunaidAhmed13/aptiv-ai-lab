@@ -26,59 +26,71 @@ export function FilterBar({
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="relative max-w-xs flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="relative w-full max-w-xs flex-1">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
         <input
           type="search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
-          placeholder="Search candidates…"
+          placeholder="Search candidates"
           aria-label="Search candidates by name or position"
-          className="w-full rounded-xl border border-border bg-surface py-2.5 pl-9 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+          className="h-9 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-sm text-foreground outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus:border-border-strong focus-visible:ring-2 focus-visible:ring-foreground/15"
         />
       </div>
 
-      <div className="flex items-center gap-2">
-        <span className="hidden text-sm text-muted-foreground sm:inline">
-          {shown} of {total}
-        </span>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex items-center justify-between gap-2 sm:justify-start">
+          <span className="mr-1 font-mono text-xs tabular-nums text-muted-foreground">
+            {shown} of {total}
+          </span>
 
-        {/* Qualified-only toggle */}
-        <button
-          onClick={() => onQualifiedOnly(!qualifiedOnly)}
-          role="switch"
-          aria-checked={qualifiedOnly}
-          className={cn(
-            "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors",
-            qualifiedOnly
-              ? "border-success/30 bg-success/10 text-success"
-              : "border-border bg-surface text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <span
+          {/* Qualified-only toggle */}
+          <button
+            type="button"
+            onClick={() => onQualifiedOnly(!qualifiedOnly)}
+            role="switch"
+            aria-checked={qualifiedOnly}
             className={cn(
-              "relative h-4 w-7 rounded-full transition-colors",
-              qualifiedOnly ? "bg-success" : "bg-border"
+              "inline-flex h-9 items-center gap-2.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20",
+              qualifiedOnly
+                ? "border-border-strong bg-surface-elevated text-foreground"
+                : "border-border bg-surface text-foreground-secondary hover:border-border-strong hover:bg-surface-muted hover:text-foreground"
             )}
           >
             <span
               className={cn(
-                "absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all",
-                qualifiedOnly ? "left-3.5" : "left-0.5"
+                "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150",
+                qualifiedOnly
+                  ? "bg-foreground"
+                  : "bg-surface-elevated ring-1 ring-inset ring-border-strong"
               )}
-            />
-          </span>
-          Qualified only
-        </button>
+              aria-hidden
+            >
+              <span
+                className={cn(
+                  "block h-4 w-4 rounded-full transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  qualifiedOnly
+                    ? "translate-x-4 bg-background"
+                    : "translate-x-0 bg-foreground-secondary"
+                )}
+              />
+            </span>
+            Qualified only
+          </button>
+        </div>
 
         {/* Sort toggle */}
         <button
+          type="button"
           onClick={() => onSortDir(sortDir === "desc" ? "asc" : "desc")}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-foreground-secondary transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20 sm:w-auto"
           aria-label={`Sort by score ${sortDir === "desc" ? "descending" : "ascending"}`}
         >
-          <ArrowUpDown className="h-4 w-4" />
-          Score {sortDir === "desc" ? "high → low" : "low → high"}
+          <ArrowUpDown className="h-3.5 w-3.5" aria-hidden />
+          Score {sortDir === "desc" ? "high to low" : "low to high"}
         </button>
       </div>
     </div>

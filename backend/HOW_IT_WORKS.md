@@ -49,3 +49,41 @@ The per-CV flow has a loop (Verifier can send the CV back to the Scorer). LangGr
 describes that flow as a graph: each step is a node, arrows are edges, and one
 conditional edge after `verify` decides "back to score" or "finalize". All nodes
 read and write one shared state (the CV text, profile, scores, verification).
+
+
+---
+
+## Plain-English Viva Guide (merged from PROJECT_EXPLAINED.md)
+
+### One-line answer
+> Aptiv is a CV screener where five small AI agents split the work, running on a model on our own laptop, so it's free and no CV leaves our machine.
+
+### Simple analogy
+Think of the team like an exam board:
+- **JD Analyst** writes the marking scheme (weighted rubric).
+- **CV Parser** extracts the candidate's facts into a clean profile.
+- **Scorer** marks the paper with verbatim quotes from the CV.
+- **Verifier** is the second examiner (tool checks every quote, model checks claims/scores, sends back once if wrong).
+- **Interviewer** prepares 5 viva questions for the top shortlisted candidates.
+
+In code, an agent is a Python class with a **name**, a **role** (system prompt), and a **fixed Pydantic JSON schema**. All five agents share `qwen3:8b` locally.
+
+### Why deterministic code rules matter
+Models are bad at arithmetic and sometimes invent things, so plain code decides:
+- **Final score** = weighted average of criterion scores.
+- **Must-have rule**: any `must` criterion below 4 caps overall score at `5.9`.
+- **Proof rule**: any score above 3 without a verified quote drops to `3`.
+- **Blind mode**: strips name, email, phone, links, personal lines, and gendered words before scoring.
+
+### Real demo run
+- Role: Junior Python Backend Developer (2 CVs) -> Sara **8.4** ("Strongly recommend"), Bilal **3.8** ("Not recommended").
+- Took ~1 minute on the laptop; 3 repeated runs of 5 CVs gave the same ranking all 3 times.
+- Verifier planted-error test: caught 18 of 18 planted mistakes across probe runs.
+
+### Likely viva questions
+- **Where are the agents in code?** `backend/app/agents/`, one file per agent extending `Agent` in `base.py`.
+- **Why a local model instead of ChatGPT?** Free, and CVs are private data that never leave the laptop.
+- **How do you stop hallucinations?** Required verbatim quotes + `find_quote()` tool check + Verifier revise loop + evidence gate.
+- **Can the LLM override the final score?** No — code computes the weighted average and enforces the must-have cap and proof rule.
+- **What does Supabase store?** Jobs, scores, quotes, and agent trace logs — never raw CV PDFs.
+- **What are the limits?** Text-based PDFs only (no scanned images), ~30 s per CV on laptop GPU, engine only runs while the laptop is on.

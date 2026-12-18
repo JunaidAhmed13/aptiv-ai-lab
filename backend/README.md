@@ -43,7 +43,8 @@ Ollama must be running. Its tray app starts with Windows, and models are stored 
 
 ```powershell
 cd "D:\AI Lab Project\backend"
-.\start.ps1                      # or: uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+# Or start Ollama + hidden tunnel + backend together from repo root: ..\Start Aptiv.bat
 ```
 
 Other commands:

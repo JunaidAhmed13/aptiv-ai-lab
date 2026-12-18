@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Callable
 
-from rapidfuzz import fuzz, process
+from rapidfuzz import fuzz, process, utils
 
 from . import config
 from .agents import Interviewer, JDAnalyst
@@ -63,7 +63,9 @@ def aggregate(rubric: Rubric, ev: Evaluation, text: str = "") -> tuple[float, li
         if c.name in by_name:  # exact name first; fuzzy only as a fallback
             s = by_name[c.name]
         else:
-            match = process.extractOne(c.name, list(by_name), scorer=fuzz.token_sort_ratio) if by_name else None
+            # default_process lowercases and strips punctuation, so "SQL" matches "sql"
+            match = process.extractOne(c.name, list(by_name), scorer=fuzz.token_sort_ratio,
+                                       processor=utils.default_process) if by_name else None
             s = by_name[match[0]] if match and match[1] >= 70 else None
         score = s.score if s else 0
         rows.append({

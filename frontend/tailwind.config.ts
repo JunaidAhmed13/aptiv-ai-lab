@@ -10,42 +10,30 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // `coral` is a legacy palette key, now mapped to a violet ramp so the
-        // whole app renders in the unified purple identity without rewriting
-        // every `coral-*` class. Treat it as "violet/accent". Safe to rename in
-        // a future pass. See context.md §2 (Palette).
-        coral: {
-          DEFAULT: "#8B5CF6",
-          50: "#F5F3FF",
-          100: "#EDE9FE",
-          200: "#DDD6FE",
-          300: "#C4B5FD",
-          400: "#A78BFA",
-          500: "#8B5CF6",
-          600: "#7C3AED",
-          700: "#6D28D9",
-          800: "#5B21B6",
-          900: "#4C1D95",
+        // Explicit neutral grey scale (50–950)
+        neutral: {
+          50: "#FAFAFA",
+          100: "#F4F4F5",
+          200: "#E4E4E7",
+          300: "#D4D4D8",
+          400: "#A1A1AA",
+          500: "#85858E",
+          600: "#52525B",
+          700: "#3F3F46",
+          800: "#262626",
+          900: "#171717",
+          925: "#111111",
+          950: "#0A0A0A",
         },
-        indigo: {
-          DEFAULT: "#6366F1",
-          50: "#EEF0FF",
-          100: "#E0E3FF",
-          200: "#C7CBFE",
-          300: "#A5A8FB",
-          400: "#8385F7",
-          500: "#6366F1",
-          600: "#4F46E5",
-          700: "#4338CA",
-          800: "#372FA0",
-          900: "#312C7E",
-        },
-        // Semantic tokens (CSS-variable driven for theming)
+        // Semantic tokens mapped to CSS variables
         background: "rgb(var(--background) / <alpha-value>)",
         foreground: "rgb(var(--foreground) / <alpha-value>)",
+        "foreground-secondary": "rgb(var(--foreground-secondary) / <alpha-value>)",
         surface: "rgb(var(--surface) / <alpha-value>)",
         "surface-muted": "rgb(var(--surface-muted) / <alpha-value>)",
-        border: "rgb(var(--border) / <alpha-value>)",
+        "surface-elevated": "rgb(var(--surface-elevated) / <alpha-value>)",
+        border: "rgb(var(--border-rgb) / 0.08)",
+        "border-strong": "rgb(var(--border-rgb) / 0.16)",
         muted: "rgb(var(--muted) / <alpha-value>)",
         "muted-foreground": "rgb(var(--muted-foreground) / <alpha-value>)",
         primary: "rgb(var(--primary) / <alpha-value>)",
@@ -54,52 +42,44 @@ const config: Config = {
         "cta-foreground": "rgb(var(--cta-foreground) / <alpha-value>)",
         accent: "rgb(var(--accent) / <alpha-value>)",
         "accent-foreground": "rgb(var(--accent-foreground) / <alpha-value>)",
+        "ai-from": "rgb(var(--ai-from) / <alpha-value>)",
+        "ai-to": "rgb(var(--ai-to) / <alpha-value>)",
         success: "rgb(var(--success) / <alpha-value>)",
         warning: "rgb(var(--warning) / <alpha-value>)",
         danger: "rgb(var(--danger) / <alpha-value>)",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        display: ["var(--font-geist)", "var(--font-inter)", "sans-serif"],
+        sans: ["var(--font-geist)", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-geist)", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       fontSize: {
-        // Editorial display scale
-        "display-xl": ["clamp(3.25rem, 6.5vw, 6rem)", { lineHeight: "1.02", letterSpacing: "-0.035em" }],
-        "display-lg": ["clamp(2.5rem, 5vw, 4rem)", { lineHeight: "1.05", letterSpacing: "-0.025em" }],
-        "display-md": ["clamp(2rem, 3.5vw, 3rem)", { lineHeight: "1.1", letterSpacing: "-0.02em" }],
-      },
-      borderRadius: {
-        "4xl": "2rem",
-        "5xl": "2.5rem",
+        "display-xl": ["clamp(2.5rem, 5.2vw, 4.25rem)", { lineHeight: "1.05", letterSpacing: "-0.035em" }],
+        "display-lg": ["clamp(2rem, 3.8vw, 3rem)", { lineHeight: "1.1", letterSpacing: "-0.03em" }],
+        "display-md": ["clamp(1.5rem, 2.8vw, 2.25rem)", { lineHeight: "1.15", letterSpacing: "-0.025em" }],
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(16,24,40,0.04), 0 4px 16px rgba(16,24,40,0.06)",
-        card: "0 2px 8px rgba(16,24,40,0.06), 0 12px 32px rgba(16,24,40,0.08)",
-        lift: "0 12px 40px rgba(124,58,237,0.22), 0 4px 12px rgba(99,102,241,0.14)",
-        glow: "0 0 0 1px rgba(255,255,255,0.6) inset, 0 8px 30px rgba(99,102,241,0.25)",
+        soft: "0 1px 2px rgba(0, 0, 0, 0.04)",
+        card: "0 1px 3px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.06)",
+        drawer: "-12px 0 40px rgba(0, 0, 0, 0.28)",
       },
       keyframes: {
-        "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(12px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
         shimmer: {
           "100%": { transform: "translateX(100%)" },
         },
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-6px)" },
+        "beam-x": {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(200%)" },
         },
-        "gradient-pan": {
-          "0%, 100%": { backgroundPosition: "0% 50%" },
-          "50%": { backgroundPosition: "100% 50%" },
+        "ai-pulse": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.45" },
         },
       },
       animation: {
-        "fade-up": "fade-up 0.5s ease-out both",
-        shimmer: "shimmer 1.6s infinite",
-        float: "float 6s ease-in-out infinite",
-        "gradient-pan": "gradient-pan 8s ease infinite",
+        shimmer: "shimmer 1.6s ease-in-out infinite",
+        "beam-x": "beam-x 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite",
+        "ai-pulse": "ai-pulse 1.8s ease-in-out infinite",
       },
     },
   },

@@ -3,7 +3,16 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowRight, ClipboardList, EyeOff, FileText, RefreshCw, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  ClipboardList,
+  EyeOff,
+  Files,
+  FileText,
+  RefreshCw,
+  SlidersHorizontal,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -126,15 +135,13 @@ export function UploadForm() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+    <div className="grid gap-6 lg:grid-cols-12">
       {/* Left: uploads + rubric */}
-      <div className="space-y-6">
+      <div className="space-y-5 lg:col-span-7">
         <Card className="p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent/10 text-accent">
-              <FileText className="h-4.5 w-4.5" aria-hidden />
-            </span>
-            <h2 className="text-base font-semibold text-foreground">Job description</h2>
+          <div className="mb-4 flex items-center gap-2.5">
+            <FileText className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+            <h2 className="text-[15px] font-medium text-foreground">Job description</h2>
           </div>
           {jd ? (
             <FileList files={[jd]} onRemove={() => { setJd(null); setRubric(null); }} />
@@ -144,15 +151,13 @@ export function UploadForm() {
         </Card>
 
         <Card className="p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
-                <Sparkles className="h-4.5 w-4.5" aria-hidden />
-              </span>
-              <h2 className="text-base font-semibold text-foreground">Candidate CVs</h2>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Files className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+              <h2 className="text-[15px] font-medium text-foreground">Candidate CVs</h2>
             </div>
             {cvs.length > 0 && (
-              <span className="text-sm tabular-nums text-muted-foreground">
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
                 {cvs.length}/{MAX_CV_COUNT}
               </span>
             )}
@@ -167,16 +172,14 @@ export function UploadForm() {
         </Card>
 
         <Card className="p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent/10 text-accent">
-                <ClipboardList className="h-4.5 w-4.5" aria-hidden />
-              </span>
-              <div>
-                <h2 className="text-base font-semibold text-foreground">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="flex min-w-0 items-start gap-2.5">
+              <ClipboardList className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+              <div className="min-w-0">
+                <h2 className="text-[15px] font-medium text-foreground">
                   Scoring rubric <span className="font-normal text-muted-foreground">(optional)</span>
                 </h2>
-                <p className="text-xs text-muted-foreground">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   The JD Analyst agent builds one automatically. Preview it to edit criteria and weights.
                 </p>
               </div>
@@ -184,17 +187,25 @@ export function UploadForm() {
             <Button
               variant="outline"
               size="sm"
+              className="shrink-0 self-start sm:self-center"
               onClick={generateRubric}
               loading={rubricLoading}
               disabled={!jd || submitting}
             >
-              {!rubricLoading && (rubric ? <RefreshCw className="h-3.5 w-3.5" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />)}
+              {!rubricLoading &&
+                (rubric ? (
+                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+                ) : (
+                  <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+                ))}
               {rubricLoading ? "Reading the JD…" : rubric ? "Rebuild" : "Preview rubric"}
             </Button>
           </div>
           {rubricLoading && (
             <div className="mt-4 space-y-2" aria-hidden>
-              {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="ai-shimmer h-16 rounded-lg border border-border" />
+              ))}
             </div>
           )}
           {rubric && !rubricLoading && (
@@ -206,11 +217,11 @@ export function UploadForm() {
       </div>
 
       {/* Right: details + submit */}
-      <div className="lg:sticky lg:top-24 lg:self-start">
+      <div className="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
         <Card className="p-6">
-          <h2 className="text-base font-semibold text-foreground">Screening details</h2>
+          <h2 className="text-[15px] font-medium text-foreground">Screening details</h2>
 
-          <label htmlFor="job-label" className="mt-5 block text-sm font-medium text-foreground">
+          <label htmlFor="job-label" className="mt-5 block text-[13px] font-medium text-foreground">
             Label <span className="font-normal text-muted-foreground">(optional)</span>
           </label>
           <input
@@ -220,15 +231,15 @@ export function UploadForm() {
             maxLength={120}
             onChange={(e) => setLabel(e.target.value)}
             placeholder={defaultLabel || "e.g. Senior Backend Engineer, June"}
-            className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/40 focus:ring-2 focus:ring-primary/15"
+            className="mt-1.5 w-full rounded-lg border border-border bg-surface-muted/60 px-3 py-2 text-sm text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus:border-border-strong focus:bg-surface focus:ring-2 focus:ring-foreground/15"
           />
 
-          <div className="mt-5 flex items-start justify-between gap-4 rounded-2xl border border-border p-4">
-            <div className="flex gap-3">
-              <EyeOff className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+          <div className="mt-5 flex items-start justify-between gap-4 rounded-lg border border-border bg-surface-muted/40 p-3.5">
+            <div className="flex gap-2.5">
+              <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
               <div>
-                <p id="blind-label" className="text-sm font-medium text-foreground">Blind mode</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+                <p id="blind-label" className="text-[13px] font-medium text-foreground">Blind mode</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   Hide names, contact details and gender words from the scoring agents to reduce bias.
                 </p>
               </div>
@@ -239,35 +250,54 @@ export function UploadForm() {
               aria-checked={blindMode}
               aria-labelledby="blind-label"
               onClick={() => setBlindMode((v) => !v)}
-              className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${blindMode ? "bg-cta" : "bg-border"}`}
+              className={`relative mt-0.5 inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+                blindMode
+                  ? "bg-foreground"
+                  : "bg-surface-elevated ring-1 ring-inset ring-border-strong"
+              }`}
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-soft transition-transform ${blindMode ? "translate-x-5" : "translate-x-0.5"}`}
+                className={`pointer-events-none block h-4 w-4 rounded-full transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  blindMode
+                    ? "translate-x-4 bg-background"
+                    : "translate-x-0 bg-muted-foreground"
+                }`}
               />
             </button>
           </div>
 
-          <div className="mt-5 space-y-2 rounded-2xl bg-surface-muted p-4 text-sm">
+          <div className="mt-5 space-y-2.5 rounded-lg border border-border bg-surface-muted/40 p-4 text-[13px]">
             <Row label="Job description" value={jd ? jd.name : "Not added"} ok={!!jd} />
             <Row
               label="Candidate CVs"
               value={cvs.length > 0 ? `${cvs.length} file${cvs.length === 1 ? "" : "s"}` : "None added"}
               ok={cvs.length > 0}
+              mono={cvs.length > 0}
             />
-            <Row label="Rubric" value={rubric ? `Custom, ${rubric.criteria.length} criteria` : "Automatic"} ok />
+            <Row
+              label="Rubric"
+              value={rubric ? `Custom (${rubric.criteria.length})` : "Automatic"}
+              ok
+              mono={!!rubric}
+            />
             {cvs.length > 0 && (
-              <Row label="Estimated time" value={`~${Math.max(1, Math.ceil((20 + cvs.length * 25) / 60))} min`} ok />
+              <Row
+                label="Estimated time"
+                value={`~${Math.max(1, Math.ceil((20 + cvs.length * 25) / 60))} min`}
+                ok
+                mono
+              />
             )}
           </div>
 
-          <Button onClick={handleSubmit} disabled={!canSubmit} loading={submitting} className="mt-6 w-full" size="lg">
+          <Button onClick={handleSubmit} disabled={!canSubmit} loading={submitting} className="mt-5 w-full" size="lg">
             Run screening
-            {!submitting && <ArrowRight className="h-4 w-4" aria-hidden />}
+            {!submitting && <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />}
           </Button>
 
           {!canSubmit && !submitting && (
-            <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" aria-hidden />
+            <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" strokeWidth={1.5} aria-hidden />
               {!sizeOk
                 ? `The files add up to ${formatBytes(totalBytes)}. One screening can upload at most ${formatBytes(MAX_BATCH_BYTES)}; remove a few CVs and run them in a second batch.`
                 : !rubricOk
@@ -281,11 +311,15 @@ export function UploadForm() {
   );
 }
 
-function Row({ label, value, ok }: { label: string; value: string; ok: boolean }) {
+function Row({ label, value, ok, mono }: { label: string; value: string; ok: boolean; mono?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-muted-foreground">{label}</span>
-      <span className={`max-w-[60%] truncate font-medium ${ok ? "text-foreground" : "text-muted-foreground"}`}>
+      <span
+        className={`max-w-[60%] truncate font-medium ${mono ? "font-mono tabular-nums" : ""} ${
+          ok ? "text-foreground" : "text-muted-foreground"
+        }`}
+      >
         {value}
       </span>
     </div>

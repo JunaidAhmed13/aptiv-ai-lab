@@ -53,15 +53,20 @@ export function UploadZone({
         e.preventDefault();
         if (!disabled) setDragging(true);
       }}
-      onDragLeave={() => setDragging(false)}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setDragging(false);
+        }
+      }}
       onDrop={handleDrop}
       className={cn(
-        "group flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed px-6 py-10 text-center transition-all duration-200",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+        "group flex cursor-pointer flex-col items-center justify-center rounded-xl border px-6 py-10 text-center",
+        "transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         dragging
-          ? "scale-[1.01] border-primary/60 bg-primary/10"
-          : "border-border bg-surface-muted hover:border-primary/40 hover:bg-primary/5",
-        disabled && "pointer-events-none opacity-60"
+          ? "ai-border-active border-solid"
+          : "border-dashed border-border-strong bg-surface-muted/50 hover:border-foreground/30 hover:bg-surface-muted",
+        disabled && "pointer-events-none opacity-50"
       )}
     >
       <input
@@ -79,15 +84,16 @@ export function UploadZone({
       />
       <div
         className={cn(
-          "grid h-14 w-14 place-items-center rounded-2xl transition-transform duration-200 group-hover:scale-105",
+          "grid h-10 w-10 place-items-center rounded-lg border bg-surface text-foreground-secondary",
+          "transition-[border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
           dragging
-            ? "scale-105 bg-primary text-primary-foreground"
-            : "bg-primary/10 text-primary"
+            ? "scale-[1.04] border-border-strong text-foreground"
+            : "border-border group-hover:border-border-strong group-hover:text-foreground"
         )}
       >
-        <UploadCloud className="h-7 w-7" />
+        <UploadCloud className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />
       </div>
-      <p className="mt-4 text-sm font-semibold text-foreground">{label}</p>
+      <p className="mt-3.5 text-sm font-medium text-foreground">{label}</p>
       <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>
   );

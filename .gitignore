@@ -20,6 +20,7 @@ next-env.d.ts
 # Local data and run output
 backend/data/
 backend/runs/
+hook.cache.json
 
 # Old UI copy and final report work (not part of the app)
 frontend-v1-old-ui/

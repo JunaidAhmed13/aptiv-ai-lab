@@ -1,63 +1,64 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 
-const COLUMNS = [
-  {
-    title: "Product",
-    links: [
-      { label: "Features", href: "#features" },
-      { label: "How it works", href: "#how-it-works" },
-      { label: "Pricing", href: "#pricing" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About", href: "#" },
-      { label: "Contact", href: "#" },
-    ],
-  },
-  {
-    title: "Get started",
-    links: [
-      { label: "Sign in", href: "/sign-in" },
-      { label: "Create account", href: "/sign-up" },
-    ],
-  },
+const ANCHOR_LINKS = [
+  { label: "Preview", href: "#example" },
+  { label: "Pipeline", href: "#how-it-works" },
+  { label: "Capabilities", href: "#features" },
+];
+
+const APP_LINKS = [
+  { label: "Sign in", href: "/sign-in" },
+  { label: "Sign up", href: "/sign-up" },
+  { label: "Dashboard", href: "/dashboard" },
 ];
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <footer className="border-t border-border bg-background">
+      <div className="w-full px-5 py-10 sm:px-8 lg:px-12 xl:px-16">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <Logo size="md" />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              AI résumé screening for recruiters and agencies. Upload, rank, shortlist.
+            <Link
+              href="/"
+              aria-label="Aptiv home"
+              className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <Logo size="sm" />
+            </Link>
+            <p className="mt-2 text-[13px] text-muted-foreground">
+              Multi-agent CV screening with verifiable evidence.
             </p>
           </div>
-          {COLUMNS.map((col) => (
-            <div key={col.title}>
-              <h4 className="text-sm font-semibold text-foreground">{col.title}</h4>
-              <ul className="mt-4 space-y-2.5">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <Link
-                      href={l.href}
-                      className="link-underline text-sm text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+
+          <nav
+            aria-label="Footer"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-foreground-secondary"
+          >
+            {ANCHOR_LINKS.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                className="link-underline rounded-sm transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                {l.label}
+              </a>
+            ))}
+            {APP_LINKS.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="link-underline rounded-sm transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
         </div>
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} Aptiv. All rights reserved.</p>
-          <p className="text-muted-foreground/80">Built for high-volume recruiting teams.</p>
+
+        <div className="mt-8 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; {new Date().getFullYear()} Aptiv</p>
+          <p>Local-first screening · PDFs parsed in memory</p>
         </div>
       </div>
     </footer>

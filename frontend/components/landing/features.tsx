@@ -1,103 +1,89 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  Target,
-  ListChecks,
-  ShieldCheck,
-  Workflow,
+  Activity,
   EyeOff,
   MessagesSquare,
+  Quote,
+  ShieldCheck,
+  Target,
 } from "lucide-react";
-import { SpotlightCard } from "@/components/ui/spotlight-card";
-import { cn } from "@/lib/utils";
 
-// Bento rhythm: spans sum to 3 per row on lg (2+1 / 1+2 / 2+1), so the grid
-// never leaves an empty cell. Wide cells get a soft brand tint for variation.
-const FEATURES = [
+const CAPABILITIES = [
   {
     icon: Target,
-    title: "A rubric built from your JD",
-    body: "The JD Analyst agent turns your job description into weighted must-haves and nice-to-haves. Review and edit it before a single CV is scored.",
-    span: "lg:col-span-2",
-    tinted: true,
+    title: "Editable JD rubric",
+    body: "JD Analyst generates 4 to 7 weighted must-have and nice-to-have criteria. Edit weights and requirements before a single CV is scored.",
   },
   {
-    icon: ListChecks,
-    title: "Every score shows its proof",
-    body: "Each criterion is scored 0 to 10 with exact quotes from the CV. No quote, no high score.",
-    span: "",
-    tinted: false,
+    icon: Quote,
+    title: "Verbatim quote evidence",
+    body: "Every criterion score must reference exact text from the CV. Any score above 3 without a verified quote drops to 3 in code.",
   },
   {
     icon: ShieldCheck,
-    title: "A second agent checks the first",
-    body: "The Verifier searches the CV for every quote and audits every claim. Anything made up goes back to be re-scored.",
-    span: "",
-    tinted: false,
+    title: "Verifier re-score loop",
+    body: "A separate Verifier checks quotes with fuzzy matching and audits claims. Flagged evaluations return to Scorer for one revision pass.",
   },
   {
-    icon: Workflow,
-    title: "Watch the agents work",
-    body: "A live trace shows each agent's steps as they happen, and candidates join the ranking the moment they are done.",
-    span: "lg:col-span-2",
-    tinted: true,
+    icon: Activity,
+    title: "Live SSE trace",
+    body: "Watch each agent execute over Server-Sent Events. Candidates join the ranked shortlist the moment their verification finishes.",
   },
   {
     icon: EyeOff,
-    title: "Blind mode against bias",
-    body: "Names, contact details and gender words are removed before scoring, so candidates are judged on their work. Everything runs on a private local model.",
-    span: "lg:col-span-2",
-    tinted: false,
+    title: "Blind mode PII redaction",
+    body: "Names, emails, phone numbers, URLs, personal lines, and gendered pronouns are stripped before scoring. PDFs stay in memory only.",
   },
   {
     icon: MessagesSquare,
-    title: "Interview questions included",
-    body: "Your shortlist arrives with questions aimed at each candidate's gaps, plus a CSV export.",
-    span: "",
-    tinted: false,
+    title: "Interview questions and CSV export",
+    body: "The top three candidates scoring 5.0 or higher receive five gap-focused questions, and the full shortlist exports cleanly to CSV.",
   },
 ];
 
 export function Features() {
+  const reduce = useReducedMotion();
+
   return (
-    <section id="features" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-display-md font-bold text-foreground">
-            Spend your time on the right candidates.
+    <section id="features" className="border-t border-border py-20 sm:py-24">
+      <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16">
+        <div className="max-w-3xl">
+          <h2 className="font-sans text-display-md font-medium tracking-[-0.025em] text-foreground">
+            Built for evidence, not keyword matching.
           </h2>
-          <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-            High-volume hiring needs more than keyword filters. Aptiv is a panel of AI
-            agents that reads like a recruiter, checks its own work and shows its evidence.
+          <p className="mt-3 text-[15px] leading-[1.55] text-foreground-secondary">
+            Every rule that decides a rank runs in deterministic code you can
+            inspect, paired with a private local model.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f, i) => (
+        <div className="mt-12 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {CAPABILITIES.map((item, i) => (
             <motion.div
-              key={f.title}
-              initial={{ opacity: 0, y: 20 }}
+              key={item.title}
+              initial={reduce ? false : { opacity: 0.99, y: 8 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ delay: (i % 3) * 0.08, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className={cn("h-full", f.span)}
+              viewport={{ once: true, amount: "some" }}
+              transition={{
+                delay: (i % 3) * 0.04,
+                duration: 0.24,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="bg-surface p-6 transition-colors duration-150 hover:bg-surface-muted/50"
             >
-              <SpotlightCard
-                className={cn(
-                  "h-full p-6",
-                  f.tinted &&
-                    "bg-gradient-to-br from-primary/[0.045] via-surface to-accent/[0.045] dark:from-surface dark:via-surface dark:to-surface"
-                )}
-              >
-                <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-105">
-                  <f.icon className="h-5 w-5" aria-hidden />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">{f.title}</h3>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-                  {f.body}
-                </p>
-              </SpotlightCard>
+              <item.icon
+                className="h-4 w-4 text-foreground-secondary"
+                strokeWidth={1.5}
+                aria-hidden
+              />
+              <h3 className="mt-4 text-[15px] font-medium tracking-[-0.01em] text-foreground">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-[13px] leading-[1.55] text-foreground-secondary">
+                {item.body}
+              </p>
             </motion.div>
           ))}
         </div>

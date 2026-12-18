@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Candidate } from "@/lib/types";
 import { normalizeScore, isQualified } from "@/lib/score";
 import { Card } from "@/components/ui/card";
@@ -14,6 +14,7 @@ export function ResultsTable({ candidates }: { candidates: Partial<Candidate>[] 
   const [qualifiedOnly, setQualifiedOnly] = useState(false);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selected, setSelected] = useState<Partial<Candidate> | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -40,6 +41,18 @@ export function ResultsTable({ candidates }: { candidates: Partial<Candidate>[] 
     setQualifiedOnly(false);
   };
 
+  const handleListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const container = listRef.current;
+    if (!container) return;
+    const rows = Array.from(container.querySelectorAll<HTMLButtonElement>("[data-candidate-row]"));
+    const idx = rows.indexOf(document.activeElement as HTMLButtonElement);
+    if (idx === -1) return;
+    e.preventDefault();
+    const next = e.key === "ArrowDown" ? Math.min(idx + 1, rows.length - 1) : Math.max(idx - 1, 0);
+    rows[next]?.focus();
+  };
+
   if (candidates.length === 0) {
     return <NoCandidates />;
   }
@@ -61,15 +74,15 @@ export function ResultsTable({ candidates }: { candidates: Partial<Candidate>[] 
         <NoMatches onReset={resetFilters} />
       ) : (
         <Card className="overflow-hidden p-0">
-          <div className="hidden items-center gap-4 border-b border-border bg-surface-muted px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:flex">
-            <span className="w-6 text-center">#</span>
-            <span className="w-10" />
+          <div className="hidden items-center gap-4 border-b border-border bg-surface-muted/60 px-4 py-2.5 text-xs font-medium text-muted-foreground sm:flex">
+            <span className="w-10 text-center">Rank</span>
+            <span className="w-9" aria-hidden />
             <span className="flex-1">Candidate</span>
             <span className="hidden w-32 md:block">Fit</span>
-            <span className="w-10 text-center">Score</span>
-            <span className="w-4" />
+            <span className="w-12 text-right">Score</span>
+            <span className="w-4" aria-hidden />
           </div>
-          <div className="divide-y divide-border">
+          <div ref={listRef} onKeyDown={handleListKeyDown} className="divide-y divide-border">
             {filtered.map((c, i) => (
               <CandidateRow
                 key={`${c.full_name ?? "x"}-${c.email ?? i}-${i}`}

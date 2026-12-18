@@ -36,11 +36,14 @@ Then open http://localhost:3000. Sign-in is switched off for local testing (`AUT
 
 | Path | What |
 |---|---|
-| `backend/` | Python agents and API. Details and full API reference: `backend/README.md` |
-| `frontend/` | Aptiv website (new design from github.com/JunaidAhmed13/Aptiv + agent features) |
-| `frontend-v1-old-ui/` | Earlier frontend copy built on the old design. Kept for reference only; safe to delete |
-| `PLAN.md` | Project plan and status |
-| `start-all.ps1` | Starts Ollama, backend and frontend |
+| `backend/` | Python agents and API. Details and API reference: `backend/README.md`, viva guide: `backend/HOW_IT_WORKS.md` |
+| `frontend/` | Aptiv Next.js website (Clerk auth, live SSE agent view, ranked results) |
+| `AGENTS.md` | Rules, architecture, commands, and gotchas for coding agents |
+| `HANDOFF.md` | Current project state, links, uncommitted changes, and next steps |
+| `Test Files/` | Sample JD, CVs, and `wrong_docs/` test PDFs |
+| `Final Deliverables/` | Packaged submission snapshot (report, proposal, screenshots, source copy) |
+| `Start Aptiv.bat` / `start-all.ps1` | Starts Ollama, hidden tunnel, and FastAPI backend |
+| `Stop Aptiv.bat` / `stop-all.ps1` | Stops the local backend, tunnel, and Ollama |
 
 ## Tests
 

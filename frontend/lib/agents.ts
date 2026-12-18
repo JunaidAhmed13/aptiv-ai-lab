@@ -14,9 +14,11 @@ export interface AgentMeta {
   short: string;
   role: string;
   icon: LucideIcon;
-  tone: string; // icon chip classes
+  tone: string; // monochrome chip classes (active state applies AI gradient at render time)
   isAgent: boolean; // true = LLM agent, false = deterministic tool / system
 }
+
+const NEUTRAL_CHIP = "bg-surface-muted text-foreground-secondary border border-border";
 
 export const AGENTS: AgentMeta[] = [
   {
@@ -24,7 +26,7 @@ export const AGENTS: AgentMeta[] = [
     short: "JD Analyst",
     role: "Turns the job description into a weighted rubric of must-haves and nice-to-haves.",
     icon: FileSearch,
-    tone: "bg-accent/10 text-accent",
+    tone: NEUTRAL_CHIP,
     isAgent: true,
   },
   {
@@ -32,7 +34,7 @@ export const AGENTS: AgentMeta[] = [
     short: "CV Parser",
     role: "Extracts a structured profile from each CV: jobs, education, skills, years.",
     icon: ScanText,
-    tone: "bg-accent/10 text-accent",
+    tone: NEUTRAL_CHIP,
     isAgent: true,
   },
   {
@@ -40,7 +42,7 @@ export const AGENTS: AgentMeta[] = [
     short: "Blind mode",
     role: "Removes name, contact details, gender words and personal fields before scoring.",
     icon: EyeOff,
-    tone: "bg-muted text-muted-foreground",
+    tone: NEUTRAL_CHIP,
     isAgent: false,
   },
   {
@@ -48,7 +50,7 @@ export const AGENTS: AgentMeta[] = [
     short: "Scorer",
     role: "Scores every rubric criterion 0-10, backing each score with exact quotes from the CV.",
     icon: Scale,
-    tone: "bg-primary/10 text-primary",
+    tone: NEUTRAL_CHIP,
     isAgent: true,
   },
   {
@@ -56,7 +58,7 @@ export const AGENTS: AgentMeta[] = [
     short: "Verifier",
     role: "Checks every quote against the CV with a search tool, audits claims and scores, and sends bad evaluations back to the Scorer.",
     icon: ShieldCheck,
-    tone: "bg-accent/10 text-accent",
+    tone: NEUTRAL_CHIP,
     isAgent: true,
   },
   {
@@ -64,7 +66,7 @@ export const AGENTS: AgentMeta[] = [
     short: "Interviewer",
     role: "Writes tailored interview questions for the shortlist, aimed at each candidate's gaps.",
     icon: MessagesSquare,
-    tone: "bg-primary/10 text-primary",
+    tone: NEUTRAL_CHIP,
     isAgent: true,
   },
 ];
@@ -74,7 +76,7 @@ export const PIPELINE_META: AgentMeta = {
   short: "Pipeline",
   role: "Orchestration",
   icon: Workflow,
-  tone: "bg-muted text-muted-foreground",
+  tone: NEUTRAL_CHIP,
   isAgent: false,
 };
 

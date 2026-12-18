@@ -6,14 +6,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ArrowLeft,
-  CheckCircle2,
   ChevronDown,
-  Clock,
   Cpu,
   Download,
   EyeOff,
   FileText,
-  Users,
   XCircle,
 } from "lucide-react";
 import { ApiError, useJob } from "@/lib/api";
@@ -27,6 +24,7 @@ import { ResultsTable } from "@/components/results/results-table";
 import { RubricPanel } from "@/components/results/rubric-panel";
 import { LiveRun } from "@/components/run/live-run";
 import { AgentTrace } from "@/components/run/agent-trace";
+import { cn } from "@/lib/utils";
 
 export default function ResultsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -46,10 +44,11 @@ export default function ResultsPage({ params }: { params: Promise<{ id: string }
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-6xl">
-        <div className="skeleton h-6 w-40 rounded-md" />
-        <div className="skeleton mt-6 h-28 rounded-3xl" />
-        <div className="skeleton mt-6 h-80 rounded-3xl" />
+      <div className="w-full space-y-4">
+        <div className="skeleton h-5 w-36 rounded-md" />
+        <div className="skeleton h-28 rounded-xl border border-border" />
+        <div className="skeleton h-20 rounded-xl border border-border" />
+        <div className="skeleton h-80 rounded-xl border border-border" />
       </div>
     );
   }
@@ -59,71 +58,82 @@ export default function ResultsPage({ params }: { params: Promise<{ id: string }
     return (
       <div className="mx-auto max-w-2xl">
         <Card className="flex flex-col items-center justify-center px-6 py-16 text-center">
-          <div className="grid h-16 w-16 place-items-center rounded-3xl bg-warning/10">
-            <AlertTriangle className="h-8 w-8 text-warning" aria-hidden />
+          <div className="grid h-11 w-11 place-items-center rounded-lg border border-border bg-surface-muted">
+            <AlertTriangle className="h-5 w-5 text-warning" aria-hidden />
           </div>
-          <h1 className="mt-5 text-lg font-semibold text-foreground">
+          <h1 className="mt-4 text-lg font-medium tracking-[-0.015em] text-foreground">
             {notFound ? "Screening not found" : "Couldn't load this screening"}
           </h1>
-          <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+          <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
             {notFound
-              ? "It may have been deleted, or it belongs to a different account."
+              ? "It may have been deleted, or it belongs to a different account. Return to the dashboard to pick another screening."
               : error instanceof Error
-                ? error.message
-                : "Please try again."}
+                ? `${error.message} Check your connection and reload the page.`
+                : "Return to the dashboard or reload the page to try again."}
           </p>
-          <Link href="/dashboard" className="mt-6">
-            <Button>Back to dashboard</Button>
-          </Link>
+          <div className="mt-6 flex items-center gap-2">
+            <Link href="/dashboard">
+              <Button variant="primary" size="sm">Back to dashboard</Button>
+            </Link>
+            <Link href="/dashboard/new">
+              <Button variant="outline" size="sm">New screening</Button>
+            </Link>
+          </div>
         </Card>
       </div>
     );
   }
 
   const candidates = job.candidates ?? [];
-  const qualifiedCount = candidates.filter((c) => isQualified(normalizeScore(c.overall_fit_score))).length;
+  const qualifiedCount = candidates.filter((c) =>
+    isQualified(normalizeScore(c.overall_fit_score))
+  ).length;
   const revised = candidates.filter((c) => (c.verification?.revisions ?? 0) > 0).length;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Back to dashboard
       </Link>
 
+      {/* Header panel */}
       <Card className="mt-4 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-bold text-foreground">{job.label}</h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-medium tracking-[-0.025em] text-foreground">
+                {job.label}
+              </h1>
               <StatusBadge status={running ? live.status : job.status} />
             </div>
-            <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs tabular-nums text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5" aria-hidden />
+                <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 {job.jd_file_name}
               </span>
               {job.model && (
                 <span className="inline-flex items-center gap-1.5">
-                  <Cpu className="h-3.5 w-3.5" aria-hidden />
-                  {job.model} (local)
+                  <Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  {job.model}
                 </span>
               )}
               {job.blind_mode && (
                 <span className="inline-flex items-center gap-1.5">
-                  <EyeOff className="h-3.5 w-3.5" aria-hidden />
+                  <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   Blind mode
                 </span>
               )}
-            </p>
+            </div>
           </div>
-          <div className="flex gap-2">
+
+          <div className="flex shrink-0 items-center gap-2">
             {!running && candidates.length > 0 && (
-              <Button variant="outline" size="sm" onClick={() => downloadCsv(job)}>
-                <Download className="h-4 w-4" aria-hidden />
+              <Button variant="primary" size="sm" onClick={() => downloadCsv(job)}>
+                <Download className="h-3.5 w-3.5" aria-hidden />
                 Export CSV
               </Button>
             )}
@@ -132,29 +142,57 @@ export default function ResultsPage({ params }: { params: Promise<{ id: string }
             </Link>
           </div>
         </div>
-
-        {!running && (
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Stat icon={Users} label="Candidates" value={candidates.length} />
-            <Stat icon={CheckCircle2} label="Qualified (8.0+)" value={qualifiedCount} accent />
-            <Stat icon={AlertTriangle} label="Revised by Verifier" value={revised} />
-            {job.duration_s != null && (
-              <Stat icon={Clock} label="Run time" value={`${Math.round(job.duration_s)}s`} />
-            )}
-          </div>
-        )}
       </Card>
 
+      {/* 4-column compact KPI strip */}
+      {!running && (
+        <div className="mt-4 grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-surface lg:grid-cols-4">
+          <KpiCell
+            label="Candidates"
+            value={candidates.length}
+            className="border-b border-r border-border lg:border-b-0"
+          />
+          <KpiCell
+            label="Qualified (8.0+)"
+            value={qualifiedCount}
+            className="border-b border-border lg:border-b-0 lg:border-r"
+          />
+          <KpiCell
+            label="Revised by Verifier"
+            value={revised}
+            className="border-r border-border"
+          />
+          <KpiCell
+            label="Run time"
+            value={job.duration_s != null ? `${Math.round(job.duration_s)}s` : "—"}
+          />
+        </div>
+      )}
+
+      {/* Skipped file errors */}
       {job.errors?.length > 0 && (
-        <Card className="mt-4 border-warning/30 bg-warning/5 p-4">
-          <p className="text-sm font-semibold text-foreground">Some files could not be screened</p>
-          <ul className="mt-1 space-y-0.5 text-sm text-muted-foreground">
-            {job.errors.map((e, i) => (
-              <li key={i}>
-                <span className="font-medium text-foreground">{e.file}</span>: {e.error}
-              </li>
-            ))}
-          </ul>
+        <Card className="mt-4 border-danger/30 bg-surface p-4">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-foreground">
+                Some files could not be screened
+              </p>
+              <ul className="mt-1.5 space-y-1 text-sm text-foreground-secondary">
+                {job.errors.map((e, i) => (
+                  <li key={i}>
+                    <span className="font-mono text-xs text-foreground">{e.file}</span>
+                    <span className="mx-1.5 text-muted-foreground">—</span>
+                    <span>{e.error}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Confirm each skipped file is a readable text-based PDF CV, then start a new
+                screening to include it.
+              </p>
+            </div>
+          </div>
         </Card>
       )}
 
@@ -163,16 +201,31 @@ export default function ResultsPage({ params }: { params: Promise<{ id: string }
           <LiveRun jobId={id} cvCount={job.cv_count} live={live} />
         </div>
       ) : job.status === "failed" || job.status === "cancelled" ? (
-        <Card className="mt-6 flex items-start gap-3 p-5">
-          <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden />
-          <div>
-            <p className="font-semibold text-foreground">
-              {job.status === "cancelled" ? "This screening was cancelled" : "This screening failed"}
-            </p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {job.error ?? "No details were recorded."}
-              {candidates.length > 0 && " Candidates finished before it stopped are shown below."}
-            </p>
+        <Card className="mt-6 border-danger/30 bg-surface p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-3">
+              <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden />
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  {job.status === "cancelled"
+                    ? "This screening was cancelled"
+                    : "This screening failed"}
+                </p>
+                <p className="mt-1 text-sm text-foreground-secondary">
+                  {job.error ?? "No details were recorded."}
+                  {candidates.length > 0 &&
+                    " Candidates finished before it stopped are shown below."}
+                </p>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  {job.status === "cancelled"
+                    ? "Start a new screening whenever you are ready to run these files again."
+                    : "Check that the local backend and Ollama model are running, then start a new screening."}
+                </p>
+              </div>
+            </div>
+            <Link href="/dashboard/new">
+              <Button variant="outline" size="sm">Run a new screening</Button>
+            </Link>
           </div>
         </Card>
       ) : null}
@@ -184,30 +237,40 @@ export default function ResultsPage({ params }: { params: Promise<{ id: string }
               <RubricPanel rubric={job.rubric} />
             </div>
           )}
+
           {candidates.length > 0 || job.status === "done" ? (
             <div className="mt-6">
               <ResultsTable candidates={candidates} />
             </div>
           ) : null}
+
           {job.events?.length > 0 && (
-            <Card className="mt-6 p-5">
+            <Card className="mt-6 overflow-hidden p-0">
               <button
+                type="button"
                 onClick={() => setShowTrace((v) => !v)}
-                className="flex w-full items-center justify-between text-left"
+                className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors duration-150 hover:bg-surface-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/20"
                 aria-expanded={showTrace}
               >
-                <span>
-                  <span className="block text-sm font-semibold text-foreground">Agent trace</span>
-                  <span className="block text-xs text-muted-foreground">
-                    Every step the agents took, with timings ({job.events.length} events)
+                <span className="flex items-center gap-2.5">
+                  <span className="text-sm font-medium text-foreground">Agent trace</span>
+                  <span className="rounded-md border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] tabular-nums leading-none text-muted-foreground">
+                    {job.events.length} events
                   </span>
                 </span>
                 <ChevronDown
-                  className={`h-5 w-5 text-muted-foreground transition-transform ${showTrace ? "rotate-180" : ""}`}
+                  className={cn(
+                    "h-4 w-4 text-muted-foreground transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    showTrace && "rotate-180"
+                  )}
                   aria-hidden
                 />
               </button>
-              {showTrace && <AgentTrace events={job.events} className="mt-4 max-h-[28rem]" />}
+              {showTrace && (
+                <div className="border-t border-border p-5">
+                  <AgentTrace events={job.events} className="max-h-[28rem]" />
+                </div>
+              )}
             </Card>
           )}
         </>
@@ -217,31 +280,61 @@ export default function ResultsPage({ params }: { params: Promise<{ id: string }
 }
 
 function StatusBadge({ status }: { status: string }) {
-  if (status === "done") return <Badge variant="success">Complete</Badge>;
-  if (status === "failed") return <Badge variant="danger">Failed</Badge>;
-  if (status === "cancelled" || status === "cancelling") return <Badge variant="neutral">{status === "cancelling" ? "Stopping" : "Cancelled"}</Badge>;
-  if (status === "queued") return <Badge variant="neutral">Queued</Badge>;
-  return <Badge variant="brand">Running</Badge>;
+  if (status === "done") {
+    return (
+      <Badge variant="success">
+        <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />
+        Complete
+      </Badge>
+    );
+  }
+  if (status === "failed") {
+    return (
+      <Badge variant="danger">
+        <span className="h-1.5 w-1.5 rounded-full bg-danger" aria-hidden />
+        Failed
+      </Badge>
+    );
+  }
+  if (status === "cancelled" || status === "cancelling") {
+    return (
+      <Badge variant="neutral">
+        <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
+        {status === "cancelling" ? "Stopping" : "Cancelled"}
+      </Badge>
+    );
+  }
+  if (status === "queued") {
+    return (
+      <Badge variant="neutral">
+        <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
+        Queued
+      </Badge>
+    );
+  }
+  return (
+    <Badge variant="brand" className="ai-border-active">
+      <span className="h-1.5 w-1.5 rounded-full ai-gradient animate-ai-pulse" aria-hidden />
+      Running
+    </Badge>
+  );
 }
 
-function Stat({
-  icon: Icon,
+function KpiCell({
   label,
   value,
-  accent,
+  className,
 }: {
-  icon: typeof Users;
   label: string;
   value: number | string;
-  accent?: boolean;
+  className?: string;
 }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-surface-muted px-4 py-2.5">
-      <Icon className={`h-5 w-5 ${accent ? "text-success" : "text-muted-foreground"}`} aria-hidden />
-      <div>
-        <span className="tabular-nums text-lg font-bold text-foreground">{value}</span>
-        <span className="ml-1.5 text-sm text-muted-foreground">{label}</span>
-      </div>
+    <div className={cn("px-5 py-4", className)}>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 font-mono text-2xl font-medium tabular-nums leading-none text-foreground">
+        {value}
+      </p>
     </div>
   );
 }

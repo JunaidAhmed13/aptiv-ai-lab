@@ -108,7 +108,7 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
     return NextResponse.json(
       {
         error:
-          "The Aptiv AI engine is offline. Start the backend (backend\\start.ps1) and try again.",
+          "The Aptiv AI engine is offline. Start the backend (Start Aptiv.bat) and try again.",
       },
       { status: 503 }
     );
